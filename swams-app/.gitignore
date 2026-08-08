@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Holds EXPO_PUBLIC_API_URL — machine/network specific, and points at whichever
+# backend this checkout is pointed at. .env.example is committed instead.
+.env
+
+*.log
+.DS_Store

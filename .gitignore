@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Secrets — every service reads its own .env, and they hold DB URIs / API keys.
+# .env.example files ARE committed as templates.
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist/
+build/
+
+# Expo / React Native
+.expo/
+.expo-shared/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Python virtualenvs (used one-off for the Keras -> TF.js model conversion)
+tfjsenv/
+tfjs_env3/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp

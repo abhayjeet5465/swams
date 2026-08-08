@@ -1,0 +1,40 @@
+// A curated catalog of common garden plants/flowers with realistic
+// watering profiles. This is reference data, not user-editable — it
+// drives both the "what does this plant need" info shown in the app and
+// the AI Smart Mode's per-plant moisture threshold.
+//
+// idealMoistureMin/Max are approximate soil-moisture-sensor percentages
+// (capacitive sensor, 0% = bone dry, 100% = saturated) for healthy growth.
+// waterNeed is a simple low/moderate/high label for quick scanning.
+
+export const plantCatalog = [
+  { id: 'rose', name: 'Rose', category: 'flower', waterNeed: 'moderate', idealMoistureMin: 40, idealMoistureMax: 60, icon: '🌹', description: 'Classic flowering shrub, needs consistent moisture but hates waterlogging.', wateringTips: 'Water deeply 2-3x/week; avoid wetting leaves to prevent fungal disease.' },
+  { id: 'marigold', name: 'Marigold (Genda)', category: 'flower', waterNeed: 'low', idealMoistureMin: 30, idealMoistureMax: 50, icon: '🌼', description: 'Hardy, drought-tolerant flowering annual, very common in Indian gardens.', wateringTips: 'Let soil dry slightly between waterings; overwatering causes root rot.' },
+  { id: 'hibiscus', name: 'Hibiscus (Gudhal)', category: 'flower', waterNeed: 'moderate', idealMoistureMin: 40, idealMoistureMax: 65, icon: '🌺', description: 'Tropical flowering shrub, thirsty during hot weather and blooming season.', wateringTips: 'Increase frequency in summer; reduce in winter dormancy.' },
+  { id: 'sunflower', name: 'Sunflower', category: 'flower', waterNeed: 'moderate', idealMoistureMin: 35, idealMoistureMax: 55, icon: '🌻', description: 'Fast-growing annual with a deep taproot once established.', wateringTips: 'Water deeply and infrequently to encourage deep roots.' },
+  { id: 'tulip', name: 'Tulip', category: 'flower', waterNeed: 'moderate', idealMoistureMin: 40, idealMoistureMax: 60, icon: '🌷', description: 'Bulb flower, sensitive to both drought and waterlogged soil.', wateringTips: 'Keep evenly moist during growth; reduce after flowering.' },
+  { id: 'jasmine', name: 'Jasmine (Chameli)', category: 'flower', waterNeed: 'moderate', idealMoistureMin: 40, idealMoistureMax: 60, icon: '🤍', description: 'Fragrant flowering vine/shrub, common in Indian gardens.', wateringTips: 'Water regularly in growing season, less in cooler months.' },
+  { id: 'bougainvillea', name: 'Bougainvillea', category: 'flower', waterNeed: 'low', idealMoistureMin: 20, idealMoistureMax: 40, icon: '🌸', description: 'Vigorous flowering vine, blooms best when kept slightly dry.', wateringTips: 'Underwatering encourages more blooms; avoid constantly wet soil.' },
+  { id: 'petunia', name: 'Petunia', category: 'flower', waterNeed: 'moderate', idealMoistureMin: 40, idealMoistureMax: 60, icon: '🌸', description: 'Popular bedding/container flower with long bloom season.', wateringTips: 'Check containers daily in hot weather — they dry out fast.' },
+  { id: 'lavender', name: 'Lavender', category: 'flower', waterNeed: 'low', idealMoistureMin: 15, idealMoistureMax: 35, icon: '💜', description: 'Mediterranean herb-flower, thrives on neglect and good drainage.', wateringTips: 'Overwatering is the #1 killer — let soil dry out fully between waterings.' },
+  { id: 'hydrangea', name: 'Hydrangea', category: 'flower', waterNeed: 'high', idealMoistureMin: 55, idealMoistureMax: 75, icon: '💠', description: 'Large-leafed flowering shrub, wilts visibly when thirsty.', wateringTips: 'Keep consistently moist, especially in summer heat.' },
+  { id: 'tomato', name: 'Tomato', category: 'vegetable', waterNeed: 'high', idealMoistureMin: 50, idealMoistureMax: 70, icon: '🍅', description: 'Heavy feeder and drinker, inconsistent watering causes blossom-end rot.', wateringTips: 'Water deeply and consistently; mulch to retain moisture.' },
+  { id: 'cucumber', name: 'Cucumber', category: 'vegetable', waterNeed: 'high', idealMoistureMin: 55, idealMoistureMax: 75, icon: '🥒', description: '95% water by weight — needs steady moisture to avoid bitter fruit.', wateringTips: 'Water at the base regularly; irregular watering causes bitterness.' },
+  { id: 'chili', name: 'Chili Pepper', category: 'vegetable', waterNeed: 'moderate', idealMoistureMin: 35, idealMoistureMax: 55, icon: '🌶️', description: 'Prefers slightly drier soil than tomato; too much water reduces heat.', wateringTips: 'Let the top inch of soil dry before watering again.' },
+  { id: 'spinach', name: 'Spinach (Palak)', category: 'vegetable', waterNeed: 'high', idealMoistureMin: 50, idealMoistureMax: 70, icon: '🥬', description: 'Shallow roots, dries out and bolts quickly without consistent water.', wateringTips: 'Water frequently in small amounts; keep soil consistently moist.' },
+  { id: 'basil', name: 'Basil', category: 'herb', waterNeed: 'moderate', idealMoistureMin: 40, idealMoistureMax: 60, icon: '🌿', description: 'Popular culinary herb, wilts dramatically (but recovers) when thirsty.', wateringTips: 'Water when the top of the soil feels dry to the touch.' },
+  { id: 'mint', name: 'Mint (Pudina)', category: 'herb', waterNeed: 'high', idealMoistureMin: 50, idealMoistureMax: 70, icon: '🌱', description: 'Vigorous spreading herb that likes consistently moist soil.', wateringTips: 'Keep soil moist; mint tolerates overwatering better than drought.' },
+  { id: 'tulsi', name: 'Tulsi (Holy Basil)', category: 'herb', waterNeed: 'moderate', idealMoistureMin: 35, idealMoistureMax: 55, icon: '🍃', description: 'Sacred plant in Indian households, moderately drought-tolerant once mature.', wateringTips: 'Water regularly but allow slight drying between waterings.' },
+  { id: 'rosemary', name: 'Rosemary', category: 'herb', waterNeed: 'low', idealMoistureMin: 15, idealMoistureMax: 35, icon: '🌿', description: 'Woody Mediterranean herb, very drought-tolerant, hates wet feet.', wateringTips: 'Water sparingly; ensure excellent drainage.' },
+  { id: 'aloe_vera', name: 'Aloe Vera', category: 'succulent', waterNeed: 'low', idealMoistureMin: 10, idealMoistureMax: 25, icon: '🪴', description: 'Succulent, stores water in thick leaves — very drought-tolerant.', wateringTips: 'Water deeply but infrequently; let soil dry out completely between waterings.' },
+  { id: 'cactus', name: 'Cactus', category: 'succulent', waterNeed: 'low', idealMoistureMin: 5, idealMoistureMax: 20, icon: '🌵', description: 'Extremely drought-adapted, overwatering is the most common cause of death.', wateringTips: 'Water only when soil is completely dry, even less in winter.' },
+  { id: 'snake_plant', name: 'Snake Plant', category: 'succulent', waterNeed: 'low', idealMoistureMin: 10, idealMoistureMax: 25, icon: '🪴', description: 'Extremely hardy indoor/outdoor plant, tolerates neglect well.', wateringTips: 'Water every 2-3 weeks; err on the side of underwatering.' },
+  { id: 'money_plant', name: 'Money Plant (Pothos)', category: 'indoor', waterNeed: 'moderate', idealMoistureMin: 35, idealMoistureMax: 55, icon: '🍀', description: 'Very common Indian household plant, forgiving and easy to grow.', wateringTips: 'Water when the top inch of soil is dry.' },
+  { id: 'peace_lily', name: 'Peace Lily', category: 'indoor', waterNeed: 'high', idealMoistureMin: 50, idealMoistureMax: 70, icon: '🌾', description: 'Droops visibly and dramatically when thirsty, recovers quickly once watered.', wateringTips: 'Keep soil consistently moist but not soggy.' },
+  { id: 'fern', name: 'Fern', category: 'indoor', waterNeed: 'high', idealMoistureMin: 55, idealMoistureMax: 75, icon: '🌿', description: 'Prefers humid, consistently moist conditions; crisps up when dry.', wateringTips: 'Never let soil fully dry out; mist regularly if indoors.' },
+  { id: 'lawn_grass', name: 'Lawn Grass', category: 'lawn', waterNeed: 'moderate', idealMoistureMin: 35, idealMoistureMax: 55, icon: '🌾', description: 'General turf grass — needs deep, infrequent watering for healthy roots.', wateringTips: 'Water deeply 2-3x/week rather than lightly every day.' },
+];
+
+export function getPlantById(id) {
+  return plantCatalog.find((p) => p.id === id) || null;
+}

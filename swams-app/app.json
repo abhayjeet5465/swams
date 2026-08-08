@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "SWaMS",
+    "slug": "swams-app",
+    "version": "1.0.0",
+    "sdkVersion": "54.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "SWaMS uses the camera to photograph soil so it can automatically detect your soil type.",
+        "NSPhotoLibraryUsageDescription": "SWaMS lets you pick a soil photo from your library to automatically detect your soil type."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0B2027",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "SWaMS uses the camera to photograph soil so it can automatically detect your soil type."
+        }
+      ]
+    ]
+  }
+}

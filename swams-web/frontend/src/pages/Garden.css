@@ -1,0 +1,109 @@
+.plant-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.plant-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plant-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.plant-icon {
+  font-size: 26px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(31, 138, 95, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.water-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+.water-badge.low {
+  background: rgba(31, 122, 176, 0.12);
+  color: var(--blue-deep);
+}
+
+.water-badge.moderate {
+  background: rgba(31, 138, 95, 0.12);
+  color: var(--green-deep);
+}
+
+.water-badge.high {
+  background: rgba(193, 74, 66, 0.12);
+  color: var(--red);
+}
+
+.moisture-range-bar {
+  height: 8px;
+  border-radius: 6px;
+  background: var(--track-bg);
+  position: relative;
+  margin-top: 4px;
+}
+
+.moisture-range-fill {
+  position: absolute;
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--green), var(--blue));
+}
+
+.zone-select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--glass-border);
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-family: 'Manrope', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.zone-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--glass-border);
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-family: 'Manrope', sans-serif;
+  font-size: 13.5px;
+}
+
+.icon-btn-sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 13px;
+}
