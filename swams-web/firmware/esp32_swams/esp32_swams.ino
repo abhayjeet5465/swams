@@ -56,10 +56,16 @@ const char* ssid     = "Abhay";
 const char* password = "abhay546";
 
 /* -------- Backend (default; editable from the dashboard) --------
-   Full base URL. Scheme decides plain TCP vs TLS. No trailing slash.
-     local     : "http://172.20.10.3:4000"
-     deployed  : "https://your-service.onrender.com"   */
-const char* DEFAULT_BACKEND = "http://172.20.10.3:4000";
+   Full base URL. The scheme decides plain TCP vs TLS, so it is NOT
+   optional. No trailing slash.
+     deployed  : "https://swams-67tv.onrender.com"   <- current default
+     local dev : "http://192.168.x.x:4000"
+
+   Only used when nothing has been saved from the dashboard yet; once
+   you Save there, the NVS value wins on every boot. To go back to a
+   local backend, just type its http:// URL into the SWaMS Sync box —
+   no reflash needed. */
+const char* DEFAULT_BACKEND = "https://swams-67tv.onrender.com";
 
 /* -------- Pin Definitions -------- */
 #define SOIL_PIN_1   34
@@ -92,8 +98,13 @@ const int SOIL_DRY_RAW = 4095;   // reads HIGH when dry
 const int SOIL_WET_RAW = 1500;   // reads LOW when wet  <-- verify with a water dip
 
 /* -------- Backend sync intervals -------- */
-const unsigned long PUSH_INTERVAL_MS = 5000;  // send readings
-const unsigned long POLL_INTERVAL_MS = 4000;  // fetch desired modes
+const unsigned long PUSH_INTERVAL_MS = 5000;  // send readings + receive modes
+
+// Fallback only — the push response already carries the zone modes, so
+// this rarely does anything. Kept infrequent because each extra HTTPS
+// request means another TLS handshake, and two overlapping handshakes
+// is exactly what broke mode syncing before.
+const unsigned long POLL_INTERVAL_MS = 60000;
 
 // A TLS handshake to a cloud host takes ~1-3s on an ESP32, so the old 2s
 // budget would time out on nearly every HTTPS request. Long enough to
@@ -157,6 +168,7 @@ bool       decideRelay(int mode, bool isRaining, int soil);
 int        httpRequest(const char* method, const String& path, const String& body, String* out);
 void       pushReadings();
 void       pollZoneModes();
+void       applyZoneModes(const String& body);
 void       pushZoneMode(int zoneIndex, int mode);
 int        soilToPercent(int raw);
 const char* modeToString(int mode);
@@ -347,15 +359,51 @@ void pushReadings() {
   String payload;
   serializeJson(doc, payload);
 
-  int code = httpRequest("POST", "/api/readings/ingest", payload, nullptr);
+  String response;
+  int code = httpRequest("POST", "/api/readings/ingest", payload, &response);
   backendOnline = (code == 201 || code == 200);
-  if (!backendOnline) Serial.printf("  [push] batch failed (%d)\n", code);
+
+  if (!backendOnline) {
+    Serial.printf("  [push] batch failed (%d)  heap=%u\n", code, ESP.getFreeHeap());
+    return;
+  }
+
+  // The response carries the current zone modes, so this one request does
+  // both jobs: report sensors AND fetch control state. Doing it in two
+  // requests meant two TLS handshakes per cycle, and the second one was
+  // failing on-device even though the first succeeded.
+  applyZoneModes(response);
 }
 
 /* ================================================================
-   BACKEND — Poll each zone's desired mode
-   The backend is the source of truth while reachable; if it is not,
-   whatever mode is set locally simply stays in effect.
+   BACKEND — Apply zone modes from a JSON body
+   Accepts either a bare array (GET /api/control/zones) or an object
+   with a "zones" array (the ingest response).
+   ================================================================ */
+void applyZoneModes(const String& body) {
+  if (body.length() == 0) return;
+
+  JsonDocument doc;
+  if (deserializeJson(doc, body) != DeserializationError::Ok) return;
+
+  JsonArray zones = doc.is<JsonArray>() ? doc.as<JsonArray>() : doc["zones"].as<JsonArray>();
+  if (zones.isNull()) return;
+
+  for (JsonObject z : zones) {
+    const char* name = z["name"];
+    const char* mode = z["mode"];
+    if (!name || !mode) continue;
+    for (int i = 0; i < 3; i++) {
+      if (strcmp(name, ZONE_NAMES[i]) == 0) *zoneModePtr(i) = stringToMode(mode);
+    }
+  }
+}
+
+/* ================================================================
+   BACKEND — Poll each zone's desired mode (FALLBACK ONLY)
+   Normally unnecessary: pushReadings() already gets the modes back in
+   its own response. This exists for the case where the device has not
+   pushed recently, and runs rarely so it can't add TLS pressure.
    ================================================================ */
 void pollZoneModes() {
   if (!wifiConnected || backendHost.length() == 0) return;
@@ -364,20 +412,10 @@ void pollZoneModes() {
   int code = httpRequest("GET", "/api/control/zones", "", &body);
 
   if (code == 200) {
-    JsonDocument doc;
-    if (deserializeJson(doc, body) == DeserializationError::Ok) {
-      for (JsonObject z : doc.as<JsonArray>()) {
-        const char* name = z["name"];
-        const char* mode = z["mode"];
-        if (!name || !mode) continue;
-        for (int i = 0; i < 3; i++) {
-          if (strcmp(name, ZONE_NAMES[i]) == 0) *zoneModePtr(i) = stringToMode(mode);
-        }
-      }
-      backendOnline = true;
-    }
+    applyZoneModes(body);
+    backendOnline = true;
   } else {
-    backendOnline = false;
+    Serial.printf("  [poll] failed (%d)  heap=%u\n", code, ESP.getFreeHeap());
   }
 }
 

@@ -1,7 +1,22 @@
 import { Router } from 'express';
+import Zone from '../models/Zone.js';
 import { persistAndBroadcastReading } from '../realtime/broadcast.js';
 
 const router = Router();
+
+// Current desired mode for every zone, in the same shape as
+// GET /api/control/zones. Returned on every ingest so a device learns its
+// control state from the response it is already waiting for, instead of
+// making a second round trip. Over HTTPS that second trip costs another
+// full TLS handshake, which is expensive on a microcontroller.
+async function currentZoneModes() {
+  try {
+    const zones = await Zone.find().sort({ name: 1 }).select('name mode').lean();
+    return zones.map((z) => ({ name: z.name, mode: z.mode || 'auto' }));
+  } catch {
+    return [];
+  }
+}
 
 const REQUIRED_NUMERIC = ['soilMoisture', 'temperature', 'humidity'];
 
@@ -79,8 +94,15 @@ router.post('/ingest', async (req, res) => {
     readings.push(await persistAndBroadcastReading(payload));
   }
 
+  // `zones` piggybacks the control state onto this response — see
+  // currentZoneModes() above. Devices can act on it and skip polling
+  // GET /api/control/zones entirely.
+  const zones = await currentZoneModes();
+
   res.status(201).json(
-    isBatch ? { ok: true, count: readings.length, readings } : { ok: true, reading: readings[0] }
+    isBatch
+      ? { ok: true, count: readings.length, readings, zones }
+      : { ok: true, reading: readings[0], zones }
   );
 });
 
