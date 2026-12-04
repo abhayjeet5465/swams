@@ -54,15 +54,25 @@ export function emergencyStopState() {
 const LAT = process.env.SIM_LAT || '30.90';
 const LON = process.env.SIM_LON || '75.85';
 let weather = null; // { temperature, humidity, rain }
+let weatherError = null;
+
+export function getWeatherStatus() {
+  return { weather, weatherError };
+}
 
 async function refreshWeather() {
   try {
     const url =
       `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
       '&current=temperature_2m,relative_humidity_2m,rain&timezone=Asia/Kolkata';
-    const { current: c } = await (await fetch(url)).json();
+    const res = await fetch(url);
+    const body = await res.json();
+    if (!res.ok || !body.current) throw new Error(`HTTP ${res.status}: ${body.reason || 'no current data'}`);
+    const c = body.current;
     weather = { temperature: c.temperature_2m, humidity: c.relative_humidity_2m, rain: c.rain > 0 };
+    weatherError = null;
   } catch (err) {
+    weatherError = err.message;
     // Offline — keep the last weather (or the jittered defaults below).
     console.warn('[simulator] weather fetch failed:', err.message);
   }

@@ -6,7 +6,7 @@ import express from 'express';
 import cors from 'cors';
 import { Server as SocketIOServer } from 'socket.io';
 import { connectDB } from './config/db.js';
-import { startSimulator, getState, isDemoActive } from './simulator/sensorSimulator.js';
+import { startSimulator, getState, isDemoActive, getWeatherStatus } from './simulator/sensorSimulator.js';
 import { setIO } from './realtime/io.js';
 
 import readingsRoutes from './routes/readings.js';
@@ -33,7 +33,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public')));
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, service: 'swams-backend', time: new Date().toISOString(), demo: isDemoActive() });
+  res.json({ ok: true, service: 'swams-backend', time: new Date().toISOString(), demo: isDemoActive(), process: process.version, ...getWeatherStatus() });
 });
 
 app.use('/api/readings', readingsRoutes);
