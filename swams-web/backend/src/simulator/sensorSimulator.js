@@ -62,8 +62,9 @@ async function refreshWeather() {
       '&current=temperature_2m,relative_humidity_2m,rain&timezone=Asia/Kolkata';
     const { current: c } = await (await fetch(url)).json();
     weather = { temperature: c.temperature_2m, humidity: c.relative_humidity_2m, rain: c.rain > 0 };
-  } catch {
+  } catch (err) {
     // Offline — keep the last weather (or the jittered defaults below).
+    console.warn('[simulator] weather fetch failed:', err.message);
   }
 }
 
