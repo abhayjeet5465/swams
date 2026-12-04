@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import Zone from '../models/Zone.js';
 import { persistAndBroadcastReading } from '../realtime/broadcast.js';
+import { markRealReading } from '../simulator/sensorSimulator.js';
 
 const router = Router();
 
@@ -88,6 +89,8 @@ router.post('/ingest', async (req, res) => {
     }
     payloads.push(payload);
   }
+
+  markRealReading(); // pauses the demo simulator while hardware is live
 
   const readings = [];
   for (const payload of payloads) {

@@ -58,8 +58,8 @@ when this fallback is active.
    exactly where).
 4. Flash it. It POSTs a JSON reading to `POST /api/readings/ingest` every
    5 seconds.
-5. In `backend/.env`, set `SIMULATOR_ENABLED=false` so the simulator's
-   fake data doesn't fight with your real sensor data.
+5. Nothing to switch off: the demo simulator pauses on its own while the
+   device is posting, and resumes 30s after it goes silent.
 
 From that point on, real readings flow: **ESP32 → WiFi → `/api/readings/ingest`
 → MongoDB → WebSocket broadcast → web app + mobile app**, all with zero
@@ -119,8 +119,7 @@ static (Netlify, Vercel, GitHub Pages). SPA fallback config included
 (`public/_redirects`, `vercel.json`).
 
 **Backend**: deploy to Render, Railway, or Fly.io. Set `MONGODB_URI`
-(Atlas recommended) and `SIMULATOR_ENABLED=false` once real hardware is
-live. Update the frontend's `VITE_API_URL` (used for both REST and the
+(Atlas recommended). Update the frontend's `VITE_API_URL` (used for both REST and the
 WebSocket connection) to the deployed backend URL before building.
 
 **ESP32 in production**: point `SERVER_URL` in the `.ino` file at your

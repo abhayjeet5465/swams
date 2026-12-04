@@ -6,7 +6,7 @@ import express from 'express';
 import cors from 'cors';
 import { Server as SocketIOServer } from 'socket.io';
 import { connectDB } from './config/db.js';
-import { startSimulator, getState } from './simulator/sensorSimulator.js';
+import { startSimulator, getState, isDemoActive } from './simulator/sensorSimulator.js';
 import { setIO } from './realtime/io.js';
 
 import readingsRoutes from './routes/readings.js';
@@ -23,7 +23,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
 const PORT = process.env.PORT || 4000;
-const SIMULATOR_ENABLED = process.env.SIMULATOR_ENABLED !== 'false';
 
 app.use(cors());
 app.use(express.json());
@@ -34,7 +33,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public')));
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, service: 'swams-backend', time: new Date().toISOString(), simulator: SIMULATOR_ENABLED });
+  res.json({ ok: true, service: 'swams-backend', time: new Date().toISOString(), demo: isDemoActive() });
 });
 
 app.use('/api/readings', readingsRoutes);
@@ -73,12 +72,8 @@ io.on('connection', (socket) => {
 
 async function start() {
   await connectDB();
-  if (SIMULATOR_ENABLED) {
-    startSimulator(4000); // virtual ESP32 — writes+broadcasts a reading every 4s
-    console.log('[simulator] running — set SIMULATOR_ENABLED=false in .env once real hardware is sending data');
-  } else {
-    console.log('[simulator] disabled — waiting for real readings at POST /api/readings/ingest');
-  }
+  // Virtual ESP32 — fills in every 4s only while the real device is silent.
+  startSimulator(4000);
   httpServer.listen(PORT, () => {
     console.log(`[server] SWaMS backend (HTTP + WebSocket) listening on http://localhost:${PORT}`);
   });
