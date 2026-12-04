@@ -60,22 +60,42 @@ export function getWeatherStatus() {
   return { weather, weatherError };
 }
 
-async function refreshWeather() {
-  try {
-    const url =
+async function getJson(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).host}`);
+  return res.json();
+}
+
+// Open-Meteo first; it rate-limits shared cloud IPs (Render gets 429s), so
+// wttr.in is the fallback. Both are free and keyless.
+const SOURCES = [
+  async () => {
+    const { current: c } = await getJson(
       `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
-      '&current=temperature_2m,relative_humidity_2m,rain&timezone=Asia/Kolkata';
-    const res = await fetch(url);
-    const body = await res.json();
-    if (!res.ok || !body.current) throw new Error(`HTTP ${res.status}: ${body.reason || 'no current data'}`);
-    const c = body.current;
-    weather = { temperature: c.temperature_2m, humidity: c.relative_humidity_2m, rain: c.rain > 0 };
-    weatherError = null;
-  } catch (err) {
-    weatherError = err.message;
-    // Offline — keep the last weather (or the jittered defaults below).
-    console.warn('[simulator] weather fetch failed:', err.message);
+        '&current=temperature_2m,relative_humidity_2m,rain'
+    );
+    return { temperature: c.temperature_2m, humidity: c.relative_humidity_2m, rain: c.rain > 0, source: 'open-meteo' };
+  },
+  async () => {
+    const [c] = (await getJson(`https://wttr.in/${LAT},${LON}?format=j1`)).current_condition;
+    return { temperature: +c.temp_C, humidity: +c.humidity, rain: +c.precipMM > 0, source: 'wttr.in' };
+  },
+];
+
+async function refreshWeather() {
+  const errors = [];
+  for (const source of SOURCES) {
+    try {
+      weather = await source();
+      weatherError = null;
+      return;
+    } catch (err) {
+      errors.push(err.message);
+    }
   }
+  // All sources down — keep the last weather (or the jittered defaults below).
+  weatherError = errors.join('; ');
+  console.warn('[simulator] weather fetch failed:', weatherError);
 }
 
 // Mirrors the 3-zone ESP32 rig: shared weather, per-zone soil + relay.
